@@ -1,0 +1,41 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bin/check-public
+      - name: gitleaks (whole history)
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks git --redact --verbose .
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x bin/check-public environments/setup.sh
+      - name: JSON parses
+        run: find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -n1 jq empty
+      - name: marketplace lists every plugin, and only those
+        run: |
+          listed=$(jq -r '.plugins[].source' .claude-plugin/marketplace.json | sed 's#^\./##' | sort)
+          present=$(find plugins -mindepth 3 -maxdepth 3 -path '*/.claude-plugin/plugin.json' | cut -d/ -f1-2 | sort)
+          diff <(echo "$listed") <(echo "$present") || { echo "::error::marketplace.json plugins differ from plugins/*/.claude-plugin/plugin.json"; exit 1; }
+
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo bash environments/setup.sh tofu shellcheck && tofu version

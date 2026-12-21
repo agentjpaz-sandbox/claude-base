@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Fail if a tracked file looks like it holds private information. This repo is public.
+# Catches: email addresses, tailnet hostnames (*.ts.net), private/CGNAT IPs, 32+ hex IDs
+# (Cloudflare account/zone IDs, tokens), common token prefixes. Secrets proper are also
+# scanned by gitleaks in CI. A real false positive: put "public-ok" on that line.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+patterns=(
+  '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'          # email
+  '[a-z0-9-]+\.ts\.net'                                      # tailnet names
+  '\b(10|127)\.[0-9]+\.[0-9]+\.[0-9]+\b'                     # private IPv4
+  '\b192\.168\.[0-9]+\.[0-9]+\b'
+  '\b172\.(1[6-9]|2[0-9]|3[01])\.[0-9]+\.[0-9]+\b'
+  '\b100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+\b'  # Tailscale CGNAT
+  '\b[0-9a-f]{32,}\b'                                        # account IDs, hex tokens
+  '\b(cfat|cfut|ghp|gho|ghs|github_pat|sk-ant|tskey|xox[abp])[-_][A-Za-z0-9_-]{8,}'
+)
+
+fail=0
+for p in "${patterns[@]}"; do
+  if hits=$(git ls-files -z | xargs -0 grep -nIE "$p" -- 2>/dev/null | grep -v 'public-ok'); then
+    echo "$hits"; fail=1
+  fi
+done
+if [ "$fail" -ne 0 ]; then
+  echo "check-public: the lines above look private. This repo is public; move them to a private repo." >&2
+  exit 1
+fi
+echo "check-public: ok"
