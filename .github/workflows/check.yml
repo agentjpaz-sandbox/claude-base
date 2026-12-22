@@ -12,7 +12,7 @@ jobs:
   public:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - run: bin/check-public
@@ -24,7 +24,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: shellcheck -x bin/check-public environments/setup.sh
       - name: JSON parses
         run: find . -name '*.json' -not -path './.git/*' -print0 | xargs -0 -n1 jq empty
@@ -37,5 +37,5 @@ jobs:
   setup:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: sudo bash environments/setup.sh tofu shellcheck && tofu version
