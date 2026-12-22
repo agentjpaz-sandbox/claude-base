@@ -4,7 +4,7 @@
 an environment's setup script can fetch it without a token:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/agentjpaz-sandbox/claude-base/main/environments/setup.sh \
+curl -fsSL https://raw.githubusercontent.com/alexjpaz-homelab/claude-base/main/environments/setup.sh \
   | bash -s -- tofu shellcheck
 ```
 

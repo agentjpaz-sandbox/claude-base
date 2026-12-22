@@ -10,7 +10,7 @@ and environment setup that anyone could use. Nothing private lives here.
 | `bin/check-public` | the check that keeps private details out (CI runs it with gitleaks) |
 
 ```sh
-claude plugin marketplace add agentjpaz-sandbox/claude-base
+claude plugin marketplace add alexjpaz-homelab/claude-base
 claude plugin install <name>@claude-base
 ```
 

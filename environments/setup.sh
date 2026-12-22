@@ -2,7 +2,7 @@
 # Install tools into a Claude Code cloud environment (or any Debian/Ubuntu box).
 # Idempotent; run as root. Pick tools by name:
 #
-#   curl -fsSL https://raw.githubusercontent.com/agentjpaz-sandbox/claude-base/main/environments/setup.sh \
+#   curl -fsSL https://raw.githubusercontent.com/alexjpaz-homelab/claude-base/main/environments/setup.sh \
 #     | bash -s -- tofu shellcheck
 #
 # Tools: tofu (OpenTofu), shellcheck. Versions are pinned below; bump them in a PR.
