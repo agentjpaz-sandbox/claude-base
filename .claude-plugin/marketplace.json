@@ -1,6 +1,6 @@
 {
   "name": "claude-base",
-  "owner": { "name": "agentjpaz-sandbox" },
+  "owner": { "name": "alexjpaz-homelab" },
   "metadata": { "description": "Public base Claude Code plugins: generic, no private setup" },
   "plugins": []
 }
